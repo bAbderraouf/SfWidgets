@@ -41,6 +41,8 @@ namespace Rf {
 			// text
 			//------------------------
 			setTextForCheckBox();
+
+			initTransparentRectangle();
 		}
 
 		~SfCheckBox()
@@ -50,6 +52,7 @@ namespace Rf {
 		//------------------------
 		// INIT
 		//------------------------
+
 		void init() override
 		{
 			//------------------------
@@ -108,6 +111,10 @@ namespace Rf {
 			m_shape.setPosition(m_pos);
 			m_shapeThinkness = m_DefaultValues.shapeThinkness;
 			m_shape.setOutlineThickness(m_shapeThinkness);
+			m_checkBoxMargin = m_DefaultValues.checkBoxMargin;
+
+			// transparent rectangle
+			initTransparentRectangle();
 		}
 
 		void intiText()  override
@@ -119,6 +126,8 @@ namespace Rf {
 			m_text.setFont(m_font);
 			m_text.setCharacterSize(15);
 			m_text.setFillColor(m_textColor);
+			m_text.setOutlineColor(m_outlineColor);
+			m_text.setOutlineThickness(1.f);
 			setTextForCheckBox();
 		}
 
@@ -172,40 +181,72 @@ namespace Rf {
 			m_isFirstHovering = m_DefaultValues.isFirstHovering;
 		}
 
+		void initTransparentRectangle()
+		{
+			// transparent rectangle
+			
+			m_rectangle.setPosition(sf::Vector2f(m_pos.x - m_shapeThinkness, m_pos.y - m_shapeThinkness));
+
+			sf::FloatRect  textBounds = m_text.getLocalBounds();
+			m_rectangle.setSize(sf::Vector2f(m_size.x + textBounds.width + m_checkBoxMargin + m_shapeThinkness, textBounds.height + m_shapeThinkness));
+
+			m_rectangle.setOutlineColor(sf::Color::Transparent);
+			m_rectangle.setFillColor(sf::Color::Transparent);
+			m_rectangle.setOutlineThickness(1.f);
+		}
+
 		//------------------------
 		// Update 
 		//------------------------
 		void applyColors() override
 		{
+			sf::Color black = sf::Color::Black;
+			int red = black.r,
+				blue = black.b,
+				green = black.g,
+				brigtness = 25;
+
+			sf::Color bright((red + brigtness) > 255 ? 255 : red + brigtness,
+				(green + brigtness) > 255 ? 255 : green + brigtness,
+				(blue + brigtness) > 255 ? 255 : blue + brigtness);
+
 			switch (m_enCheckBoxState)
 			{
+
 			case Rf::SfCheckBox::NORMAL:
 				m_shape.setOutlineColor(m_outlineColor);
 				m_shape.setFillColor(m_fillColor);
 				m_text.setFillColor(m_textColor);
+				m_rectangle.setOutlineColor(sf::Color::Transparent);
 				break;
 			case Rf::SfCheckBox::CLICKED:
 				m_shape.setOutlineColor(m_onClickedOutlineColor);
 				m_shape.setFillColor(m_onClickedFillcolor);
 				m_text.setFillColor(m_onClickedTextColor);
+				m_rectangle.setOutlineColor(sf::Color::Transparent);
 				break;
 			case Rf::SfCheckBox::DISABLED:
 				m_shape.setOutlineColor(m_disableOutlineColor);
 				m_shape.setFillColor(m_disableFillColor);
 				m_text.setFillColor(m_disableTextColor);
+				m_rectangle.setOutlineColor(sf::Color::Transparent);
 				break;
 			case Rf::SfCheckBox::HOVERED:
-				m_shape.setFillColor(m_DefaultValues.lgtGray);
+				m_shape.setOutlineColor(m_onClickedOutlineColor);
+				m_text.setFillColor(m_onClickedTextColor);
+				m_rectangle.setOutlineColor(bright);
 				break;
 			case Rf::SfCheckBox::CHECKED:
 				m_shape.setOutlineColor(m_onClickedOutlineColor);
-				m_shape.setFillColor(m_onClickedFillcolor);
+				m_shape.setFillColor(sf::Color::Yellow);
 				m_text.setFillColor(m_onClickedTextColor);
+				m_rectangle.setOutlineColor(sf::Color::Transparent);
 				break;
 			default:
 				m_shape.setOutlineColor(m_outlineColor);
 				m_shape.setFillColor(m_fillColor);
 				m_text.setFillColor(m_textColor);
+				m_rectangle.setOutlineColor(sf::Color::Transparent);
 				break;
 
 			}
@@ -228,8 +269,6 @@ namespace Rf {
 			if (isReleased(event, window))
 				setRealeased();
 
-			if (isChecked(event, window))
-				setChecked();
 		}
 
 		//------------------------
@@ -242,6 +281,7 @@ namespace Rf {
 				applyColors();
 				window.draw(m_shape);
 				window.draw(m_text);
+				window.draw(m_rectangle);
 			}
 		}
 
@@ -253,8 +293,7 @@ namespace Rf {
 			sf::Vector2i mousePositionEnPixels = sf::Mouse::getPosition(window);
 			sf::Vector2f mousePosition = window.mapPixelToCoords(mousePositionEnPixels);
 
-			if (m_shape.getGlobalBounds().contains(mousePosition) ||
-				m_text.getGlobalBounds().contains(mousePosition))
+			if (m_rectangle.getGlobalBounds().contains(mousePosition))			
 			{
 				if (!m_isHovered) // first hover
 					m_isFirstHovering = true;
@@ -335,22 +374,41 @@ namespace Rf {
 			return false;
 		}
 
-		bool isChecked(sf::Event& event, sf::RenderWindow& window) const
+		void check()
 		{
-			if (isEnabled())
-				if(m_isChecked)
-					return true;
-			return false;
+			//-------------
+			//button state 
+			//-------------
+			if (m_enCheckBoxState != checkBoxState::DISABLED)
+			{
+				m_enCheckBoxState = checkBoxState::CHECKED;
+				m_isChecked = true;
+
+			}
 		}
 
-		void setChecked()
+		void uncheck()
 		{
+			//-------------
+			//button state 
+			//-------------
+			if (m_enCheckBoxState != checkBoxState::DISABLED)
+			{
+				m_enCheckBoxState = checkBoxState::NORMAL;
+				m_isChecked = false;
 
+			}
+		}
+
+		bool isChecked() const
+		{
+			return m_isChecked;
 		}
 
 		void setHovered(sf::RenderWindow& window)  override
 		{
-			if (m_enCheckBoxState == checkBoxState::NORMAL)
+			if (m_enCheckBoxState == checkBoxState::NORMAL ||
+				m_enCheckBoxState == checkBoxState::CHECKED)
 			{
 				m_enCheckBoxState = checkBoxState::HOVERED;
 
@@ -366,7 +424,11 @@ namespace Rf {
 		{
 			if (m_enCheckBoxState == checkBoxState::HOVERED)
 			{
-				m_enCheckBoxState = checkBoxState::NORMAL;
+				if(isChecked())
+					m_enCheckBoxState = checkBoxState::CHECKED;
+				else
+					m_enCheckBoxState = checkBoxState::NORMAL;
+
 				m_isHovered = false;
 			}
 		}
@@ -375,9 +437,14 @@ namespace Rf {
 		{
 			// --------------------------------------------
 			// show the action "button clicked" to the user
-			if (m_enCheckBoxState == checkBoxState::NORMAL || m_enCheckBoxState == checkBoxState::HOVERED)
+			if (m_enCheckBoxState == checkBoxState::NORMAL || 
+				m_enCheckBoxState == checkBoxState::HOVERED || 
+				m_enCheckBoxState == checkBoxState::CHECKED )
 			{
-				m_enCheckBoxState = checkBoxState::CLICKED;
+				if (!isChecked())
+					check();
+				else
+					uncheck();
 				m_soundWidgetPresed.play();
 
 				// onClickCallback
@@ -389,10 +456,10 @@ namespace Rf {
 		void setRealeased() override
 		{
 			// --------------------------------------------
-			// show the action "button realeased" to the user
+			// nothing to do for a checkbox 
+			// (just keep the same state after click)
 
-			m_enCheckBoxState = checkBoxState::NORMAL;
-
+			
 		}
 
 
@@ -404,6 +471,7 @@ namespace Rf {
 			m_pos = pos;
 			m_shape.setPosition(m_pos);
 			setTextForCheckBox();
+			initTransparentRectangle();
 		}
 
 		void setSize(sf::Vector2f size) override
@@ -441,6 +509,9 @@ namespace Rf {
 		bool m_isSelected;
 		bool m_isChecked;
 		float m_shapeThinkness;
+		int m_checkBoxMargin ;
+
+		sf::RectangleShape m_rectangle;
 		enum checkBoxState { NORMAL = 1, CLICKED = 2, DISABLED = 3, HOVERED = 4 , CHECKED = 5};
 		checkBoxState m_enCheckBoxState;
 
@@ -450,11 +521,14 @@ namespace Rf {
 			bool isSelected;
 			bool isChecked;
 			float shapeThinkness;
+			int checkBoxMargin;
+
 			checkBoxState enCheckBoxState;
 
 			// constructor
 			void loadDefaultValues() override
 			{
+				checkBoxMargin = 7;
 				onClickCallback = nullptr;
 				//widget state 
 				enCheckBoxState = checkBoxState::NORMAL;
@@ -499,12 +573,10 @@ namespace Rf {
 
 		void setTextForCheckBox()
 		{
-			int leftMargin = 7;
-
 			sf::FloatRect  textBounds = m_text.getLocalBounds();
 
 			m_text.setOrigin(textBounds.left, (textBounds.top + textBounds.height) / 2);
-			m_text.setPosition(m_pos.x + m_size.x + leftMargin, m_pos.y + m_size.y / 2 - m_shapeThinkness;);
+			m_text.setPosition(m_pos.x + m_size.x + m_checkBoxMargin, m_pos.y + m_size.y / 2 - m_shapeThinkness);
 		}
 
 

@@ -4,10 +4,11 @@
 #include <iostream>
 #include <ctime>
 #include <string>
+#include <vector>
 #include "Windows.h"
 #include "SfBoutton.h"
 #include "SfWidget.hpp"
-#include "SFLabel.hpp"
+#include "SfTextEdit.hpp"
 #include "SfCheckBox.h"
 
 
@@ -27,16 +28,26 @@ int main()
                             "show 3" , "06", "07" , "08" , 
                             "09" , "10", "11" , "12"};
     Rf::SfButton *Btns[84];
-    sf::Color orange(255, 165, 0);
-    Rf::SfLabel label;
-    Rf::SfCheckBox cbx;
-    cbx.setOutlineColor(sf::Color::White);
-    cbx.setFillColor(sf::Color::Black);
-    cbx.setTextColor(sf::Color::White);
+    sf::Color orange(255, 165, 0), fondDecran = sf::Color::Black;
+    Rf::SfTextEdit textEdit;
+    Rf::SfCheckBox cbx, cbx2;
     cbx.setPosition(sf::Vector2f(400, 20));
-    cbx.set_onClickedFillcolor(sf::Color::Blue);
+    cbx.setText("Default");
+    cbx2.setPosition(sf::Vector2f(500, 20));
 
-    std::string str = label.getText();
+    std::vector<sf::Color> colors = { sf::Color::Black,
+                                    sf::Color::Blue,
+                                    sf::Color::Cyan,
+                                    sf::Color::Red,
+                                    sf::Color::Green,
+                                    sf::Color::White,
+                                    sf::Color::Yellow,
+                                    sf::Color::Magenta,
+                                    sf::Color::Transparent,
+                                    orange };
+    int k = 0;
+
+    std::string str = textEdit.getText();
 
     posBtn.y += 25;
     for (int i = 0; i < 84; i++)
@@ -84,20 +95,33 @@ int main()
             for (auto btn : Btns)
                 btn->setState(event, window);
 
-            //label
-            label.setState(event, window);
+            //textEdit
+            textEdit.setState(event, window);
 
             //cbx
             cbx.setState(event, window);
+            cbx2.setState(event, window);
         }
 
 
         //update states
-        // label
-        label.setOnclickCallback([&]() {
-            std::cout << label.getText() << std::endl;
+        
+        // textEdit
+        // on textEdit clicked ( this code is equivalent to signal slot)
+ 
+        textEdit.setOnclickCallback([&cbx, &cbx2, &textEdit, &fondDecran , &orange , &colors , &k]() {
+            std::cout << textEdit.getText() << std::endl;
+       
+            if (cbx.isChecked())
+                fondDecran = sf::Color::Black;
+            else
+                fondDecran = colors[k];
+            
+            k = (k == colors.size() - 1) ? 0 : ++k;
+
             });
         // buttons
+        // on boutton clicked ( this code is equivalent to signal slot)
         
         Btns[81]->setText("Space");
         Btns[82]->setText("<-");
@@ -106,7 +130,7 @@ int main()
         
         for (int n = 0 ; n < 84 ; n++)
         {
-            Btns[n]->setOnclickCallback([=, &label,&str]() {
+            Btns[n]->setOnclickCallback([=, &textEdit,&str]() {
                 if (n == 8)
                     Btns[10]->setFillColor(sf::Color::Red);
                 if (n == 0)
@@ -126,37 +150,24 @@ int main()
                     str = "";
                 if(n!= 81 && n!=82 && n!=83)
                     str = str + Btns[n]->getText();
-                label.setText(str);
+                textEdit.setText(str);
                 });
-
-                // --------------------------------------------
-                // on boutton clicked ( this code is equivalent to signal slot)
-
-                //Btns[n]->setText(std::to_string(n + 1));
-                // Btns[(n != 0) ? n - 1 : 90]->hide();
-                //Btns[(n != 90) ? n + 1 : 0]->show();
-
-                // operation
-                //wins[j] = new sf::RenderWindow(sf::VideoMode({ 100, 80 }), "Raouf's" + std::to_string(j));
-                //wins[j]->setPosition(sf::Vector2i(750 + j, 50+j));
-
-                // --------------------------------------------
-
         }
 
 
         //===================================================
         // clear the window 
         //===================================================
-        window.clear(sf::Color::Black);
+        window.clear(fondDecran);
 
         //===================================================
         // draw everything here...
         //===================================================
         for (auto e : Btns)
             e->draw(window);
-        label.draw(window);
+        textEdit.draw(window);
         cbx.draw(window);
+        cbx2.draw(window);
 
         //===================================================
         // end the current frame

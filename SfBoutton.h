@@ -9,7 +9,7 @@
 
 namespace Rf {
 
-	class SfButton
+	class SfButton : public SfWidget
 	{
 	public:
 

@@ -9,7 +9,7 @@
 
 namespace Rf {
 
-	class SfButton : public SfWidget
+	class SfButton
 	{
 	public:
 
@@ -461,6 +461,7 @@ namespace Rf {
 		void setText(std::string txt)
 		{
 			m_text.setString(txt);
+			setCenterText();
 		}
 
 		void setFont(sf::Font font)

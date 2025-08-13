@@ -497,6 +497,13 @@ namespace Rf {
 			m_soundWidgetHovered.setBuffer(m_bufferWidgetHovered);
 		}
 
+
+		void setText(std::string txt) override
+		{
+			m_text.setString(txt);
+			initTransparentRectangle(); // to update rect size
+		}
+
 		//------------------------
 		// Geters
 		//------------------------

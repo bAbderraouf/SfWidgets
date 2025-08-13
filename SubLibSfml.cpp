@@ -17,23 +17,23 @@ int main()
     //===================
     // create the window
     //===================
-    sf::RenderWindow window(sf::VideoMode({ 680, 680 }), "Raouf's Analog Clock");
+    sf::RenderWindow window(sf::VideoMode({ 680, 680 }), "Raouf's SFML Widgets");
     window.setPosition(sf::Vector2i(0, 0));
 
     //======================
     // creation de bouttons
     //======================
     sf::Vector2f sizeBtn(80, 40), posBtn(20, 10), pas(10, 10);
-    std::string names[] = {"hide 3" , "show 3" , "show 3" , "desable" ,
-                            "show 3" , "06", "07" , "08" , 
+    std::string names[] = {"hide" , "show" , "show" , "desable" ,
+                            "show" , "06", "07" , "08" , 
                             "09" , "10", "11" , "12"};
     Rf::SfButton *Btns[84];
     sf::Color orange(255, 165, 0), fondDecran = sf::Color::Black;
     Rf::SfTextEdit textEdit;
-    Rf::SfCheckBox cbx, cbx2;
+    Rf::SfCheckBox cbx;
     cbx.setPosition(sf::Vector2f(400, 20));
-    cbx.setText("Default");
-    cbx2.setPosition(sf::Vector2f(500, 20));
+    cbx.setText("Change background color");
+ 
 
     std::vector<sf::Color> colors = { sf::Color::Black,
                                     sf::Color::Blue,
@@ -68,6 +68,8 @@ int main()
         if ((i+1) % 7 == 0)
         {
             posBtn.y = posBtn.y + sizeBtn.y + pas.y;
+            if (i == 6)
+                posBtn.y += 10;
             posBtn.x = 20;
         }
     }
@@ -100,7 +102,6 @@ int main()
 
             //cbx
             cbx.setState(event, window);
-            cbx2.setState(event, window);
         }
 
 
@@ -109,28 +110,22 @@ int main()
         // textEdit
         // on textEdit clicked ( this code is equivalent to signal slot)
  
-        textEdit.setOnclickCallback([&cbx, &cbx2, &textEdit, &fondDecran , &orange , &colors , &k]() {
+        textEdit.setOnclickCallback([&cbx, &textEdit, &fondDecran , &orange , &colors , &k]() {
             std::cout << textEdit.getText() << std::endl;
-       
-            if (cbx.isChecked())
-                fondDecran = sf::Color::Black;
-            else
-                fondDecran = colors[k];
-            
-            k = (k == colors.size() - 1) ? 0 : ++k;
-
+            fondDecran = sf::Color::Black;  
             });
+
         // buttons
         // on boutton clicked ( this code is equivalent to signal slot)
         
+        Btns[80]->setText("Color");
         Btns[81]->setText("Space");
         Btns[82]->setText("<-");
-        Btns[82]->setSize(sf::Vector2f(100, 40));
         Btns[83]->setText("EFC");
         
         for (int n = 0 ; n < 84 ; n++)
         {
-            Btns[n]->setOnclickCallback([=, &textEdit,&str]() {
+            Btns[n]->setOnclickCallback([=,&cbx, &fondDecran, &textEdit,&str , &k]() {
                 if (n == 8)
                     Btns[10]->setFillColor(sf::Color::Red);
                 if (n == 0)
@@ -144,11 +139,18 @@ int main()
                 if(n==82)
                     if(!str.empty())
                         str.pop_back();
+                if (n == 80)
+                    if (!cbx.isChecked())
+                        fondDecran = sf::Color::Black;
+                    else
+                        fondDecran = colors[k];
+
+                    k = (k == colors.size() - 1) ? 0 : ++k;
                 if (n == 81)
                     str +=" ";
                 if (n == 83)
                     str = "";
-                if(n!= 81 && n!=82 && n!=83)
+                if(n!= 81 && n!=82 && n!=83 && n!=80 && n!=0 && n != 1 && n != 2 && n != 3 && n!=4)
                     str = str + Btns[n]->getText();
                 textEdit.setText(str);
                 });
@@ -167,7 +169,6 @@ int main()
             e->draw(window);
         textEdit.draw(window);
         cbx.draw(window);
-        cbx2.draw(window);
 
         //===================================================
         // end the current frame

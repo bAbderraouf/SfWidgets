@@ -3,7 +3,7 @@
 A lightweight graphical user interface (GUI) widgets library built in **C++** using **SFML (version 1)**.
 This project demonstrates effective use of **Object-Oriented Programming (OOP)** concepts such as interfaces, abstraction, abstract base classes, and usage of the **STL**.
 
----
+
 
 ## Overview
 
@@ -18,7 +18,7 @@ This library provides reusable graphical widgets for building desktop applicatio
 More widgets are currently under development.
 The project is designed with modularity and extensibility in mind, allowing new widgets to be easily added.
 
----
+
 
 ## Technologies Used
 
@@ -27,7 +27,7 @@ The project is designed with modularity and extensibility in mind, allowing new 
 - **Visual Studio Code**
 - **STL (Standard Template Library)**
 
----
+
 
 ## Screenshot
 ![SFML Widgets Screenshoot](GuiwidgetslibrarybasedonSFML.gif)
@@ -46,7 +46,7 @@ This project highlights strong usage of:
 
 The architecture separates responsibilities clearly between core widget logic and rendering behavior.
 
----
+
 ## Roadmap
 
 - Add Slider widget
